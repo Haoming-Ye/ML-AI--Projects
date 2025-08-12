@@ -1,0 +1,62 @@
+P_system = [110, 100, 90, 80, 70, 60, 50, 40, 30]
+  
+Q =   [3.1975, 3.2425, 3.2981, 3.3476, 3.3947, 3.5022, 3.5990, 3.6950;
+       3.0519, 3.0897, 3.1432, 3.1914, 3.2857, 3.4085, 3.5003, 3.5819;
+       2.9036, 2.9480, 3.0052, 3.0975, 3.2079, 3.2996, 3.3969, 3.5030;
+       2.7571, 2.8036, 2.8446, 2.9041, 2.9500, 3.0054, 3.2077, 3.4034;
+       2.6063, 2.6514, 2.7018, 2.7564, 2.8008, 2.8962, 3.1039, 3.3044;
+       2.4599, 2.4958, 2.5569, 2.5867, 2.6998, 2.7904, 3.0016, 3.1910;
+       2.2554, 2.2978, 2.3510, 2.3998, 2.4945, 2.7024, 2.8996, 3.0909;
+       2.0409, 2.0918, 2.1533, 2.2020, 2.4001, 2.5952, 2.8055, 2.9940;
+       1.8130    1.8947    1.9934    2.0994    2.2993    2.5007    2.6990    2.8982]';           % Flowrate in L/s
+
+cl =  [17.0, 17.0, 15.6, 22.0, 21.4, 31.1, 27.8, 34.0;  					% The first value is replaced with the second one because the cavity length is too short to measure 
+       17.0, 17.0, 19.5, 23.4, 27.5, 30.9, 38.4, 41.4;  					% The first value is replaced with the second one because the cavity length is too short to measure
+       15.9, 17.1, 20.6, 23.1, 32.2, 34.9, 42.9, 46.5;
+       15.8, 17.8, 23.5, 24.3, 27.9, 33.0, 36.0, 45.6;
+       18.8, 22.6, 23.6, 31.0, 31.2, 39.9, 47.7, 49.8;
+       21.6, 23.0, 27.1, 29.7, 35.7, 42.4, 52.5, 70.1; 
+       26.7, 27.8, 34.0, 39.6, 40.6, 50.9, 72.7, 83.0;
+       25.4, 25.8, 31.4, 39.8, 54.0, 72.2, 94.2, 121.8;
+       26.0, 36.2, 43.3, 52.7, 72.4, 97.8, 139.5,200]'; 					% Cavity length in mm, scale of 8 px/mm is used. Final value is a guess because cavity length was out of range.
+
+sd =  [0,   1.6, 2.9, 2.5, 5.4, 5.6, 7.0, 7.1;
+       0,   1.0, 2.0, 1.4, 1.0, 6.2, 2.3, 6.9;
+       0.9, 3.1, 1.4, 3.8, 7.7, 3.7, 6.7, 9.4;
+       0.9, 1.1, 1.8, 6.4, 5.3, 3.4, 5.4, 6.5;
+       2.6, 3.6, 3.0, 4.7, 6.1, 8.5, 4.0, 15.0;
+       0.7, 2.2, 3.7, 6.9, 6.1, 4.7, 5.2, 2.4; 
+       8.5, 5.9, 4.9, 5.7, 3.8, 4.8, 4.0, 10.6;
+       2.1, 4.9, 2.0, 5.4, 6.4, 4.0, 6.4, 9.2;
+       3.7, 4.5, 4.3, 6.1, 10.9,5.7, 6.3, 0]';							% Standard deviation (std) of cavity length based on 5 measurements
+
+
+
+
+
+
+
+
+di = 0.05/3;                        % Throat diameter (m)
+u = Q./(250*pi*di^2);               % Throat velocity (m/s)
+cl = (8/7.815)*cl/1000;             % Cavity length in m, after calibration (8/7.815) is found to be the right scaling
+p1 = P_amb + dp1;                   % Absolute pressure at point 1 (kPa)
+p2 = p1 - dp2;                      % Absolute pressure at point 2 (kPa)
+rho = 998.3;                        % Water density at 20 deg. C (kg/m3)
+Pv = vapp(T);                       % Vapor pressure (Pa)
+nu = reshape(viscw(T)',size(f));
+t = 1./f;                           % Time scale cavity growth (s)
+uf = cl./t;                         % Front growth velocity (m/s)
+
+% Dimensionless numbers
+St_d = f.*di./u;                    % Strouhal number based on throat diameter
+St_l = f.*cl./u;                    % Strouhal number based on cavity length
+Re = u.*di./nu;                     % Reynolds number based on throat diameter
+Ca = (1e3*P_system-Pv)./(0.5*rho.*u.^2);  % Cavitation number
+PC = 1e3*dp2./(0.5*rho.*u.^2);      % Pressure coefficient
+Pr = p2./p1;                        % Pressure ratio
+
+
+
+
+
